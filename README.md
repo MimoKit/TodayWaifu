@@ -31,7 +31,7 @@
 > 本插件是 [早柚核心 (gsuid_core)](https://github.com/Genshin-bots/gsuid_core) 的扩展插件，须先完成 GsCore 框架部署方可使用。首次安装后需重启 GsCore 才能完全生效
 
 > [!NOTE]
-> 插件仍在持续迭代。使用中如遇问题或有改进建议，欢迎提交 [Issue](https://github.com/MimoKit/TodayWaifu/issues)，或加入交流群 **1041664919** 讨论。
+> 插件已停止新增功能，但仍处于长期维护阶段。使用中如遇问题或有改进建议，欢迎反馈。 [Issue](https://github.com/MimoKit/TodayWaifu/issues)，或加入交流群 **1041664919** 讨论。
 
 <br/>
 
