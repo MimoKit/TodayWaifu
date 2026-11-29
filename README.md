@@ -125,7 +125,7 @@ core安装插件TodayWaifu
 - 感谢 [CWalkene](https://github.com/CWalkene) 提供的插件修改和建议。
 - 感谢 [wuyi](https://github.com/KimigaiiWuyi) 提供的插件帮助图UI设计
 - 本项目仅供学习与交流使用，严禁用于任何商业用途。
-- 本项目采用 **[GNU General Public License v3.0 (GPLv3)](./LICENSE)** 协议开源。
+- 本项目采用 **[GNU AFFERO GENERAL PUBLIC LICENSE v3.0 (AGPLv3)](./LICENSE)** 协议开源。
 
 ### 丨关于内置台词文案的版权说明
 
