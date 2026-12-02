@@ -90,10 +90,21 @@ def _parse_pgr_gallery_candidates(payload: GalleryPayload) -> tuple[RoleCandidat
 
 
 async def _load_pgr_wife_candidates() -> tuple[RoleCandidate, ...]:
+    candidates, _ = await _load_pgr_wife_candidates_detail()
+    return candidates
+
+
+async def _load_pgr_wife_candidates_detail() -> tuple[tuple[RoleCandidate, ...], str | None]:
+    """返回 (候选, 失败原因)。
+
+    原因必须一路带到用户面前：远程失败时只回落本地并返回空候选，上层只能报「图库里还
+    没有可用图片」，于是「令牌没填」这类用户自己能修的问题会被误导成「需要上传图片」。
+    本地有图时静默降级——回退本就是预期行为，不该打扰用户。
+    """
     if _image_source('pgr') == 'local':
         # local 模式必须完全不触碰网络：即使远程图库可用也不得访问，本地无图时返回空，
         # 由调用方向用户提示上传图片
-        return await run_blocking(_load_pgr_local_candidates)
+        return await run_blocking(_load_pgr_local_candidates), None
 
     api_url = _pgr_gallery_api_url()
     if api_url:
@@ -105,10 +116,17 @@ async def _load_pgr_wife_candidates() -> tuple[RoleCandidate, ...]:
                     raise RuntimeError('战双远程图库没有可用角色。')
                 return candidates
 
-            return await _PGR_CANDIDATE_CACHE.get(api_url, load_remote)
+            return await _PGR_CANDIDATE_CACHE.get(api_url, load_remote), None
         except (RuntimeError, OSError, TimeoutError) as exc:
             logger.warning(f'{LOG_PREFIX} 读取战双远程图库失败，回退本地图库: {exc}')
-    return await run_blocking(_load_pgr_local_candidates)
+            local = await run_blocking(_load_pgr_local_candidates)
+            if local:
+                return local, None
+            # RuntimeError 携带的是图库接口的可操作提示（令牌缺失或失效、IP 封禁、限流），
+            # 原样上报；其余 I/O 异常没有可操作信息，退化为通用文案。
+            reason = str(exc).strip() if isinstance(exc, RuntimeError) else ''
+            return (), reason or '读取战双图库失败。'
+    return await run_blocking(_load_pgr_local_candidates), None
 
 
 def _gallery_api_url() -> str:
@@ -585,7 +603,10 @@ async def _load_candidates(mode: str = 'wife') -> tuple[tuple[RoleCandidate, ...
     if role_mode == 'pgr':
         # 战双必须走专属加载器：此前该模式落入鸣潮分支，因缺少对应 ID 对照表而必然报错，
         # 零点预热在此模式下完全空转
-        pgr_candidates = await _load_pgr_wife_candidates()
+        pgr_candidates, error = await _load_pgr_wife_candidates_detail()
+        if error:
+            # 原因优先于笼统的空候选提示：令牌缺失之类的问题用户能自己修
+            return None, error
         if not pgr_candidates:
             return None, '战双老婆图库里还没有可用图片。'
         return pgr_candidates, None

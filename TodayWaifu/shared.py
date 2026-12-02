@@ -92,6 +92,7 @@ from .gallery import (
     _http_get_with_retry,
     _parse_role_candidates,
     _load_pgr_wife_candidates,
+    _load_pgr_wife_candidates_detail,
     _fetch_gallery_payload_sync,
     _fetch_gallery_payload_from_url_sync,
 )
@@ -287,7 +288,7 @@ __all__ = [
     '_is_master', '_is_secondhand_wife',
     '_is_valid_image_ref', '_load_candidates',
     '_load_group_member_candidates', '_load_local_candidates', '_scan_local_candidates', '_load_role_map',
-    '_load_pgr_local_candidates', '_load_pgr_wife_candidates', '_pgr_wife_root',
+    '_load_pgr_local_candidates', '_load_pgr_wife_candidates', '_load_pgr_wife_candidates_detail', '_pgr_wife_root',
     '_load_wife_data', '_loli_image_root', '_marry_member_enabled',
     '_daily_context_lock',
     '_load_daily_context', '_save_daily_context',

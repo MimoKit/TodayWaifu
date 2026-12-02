@@ -50,13 +50,41 @@ class PgrFeatureSourceTests(unittest.TestCase):
         source = (ROOT / 'TodayWaifu' / 'pgr.py').read_text(encoding='utf-8-sig')
 
         self.assertIn('async def _load_pgr_wife_candidates()', gallery)
+        self.assertIn('async def _load_pgr_wife_candidates_detail()', gallery)
         # 战双图库地址已并入统一的 DailyWifeApiUrl，旧键 DailyWifePgrGalleryApiUrl 已删除
         self.assertIn("_cfg('DailyWifeApiUrl')", gallery)
         self.assertIn('_parse_pgr_gallery_candidates(payload)', gallery)
-        self.assertIn('return await run_blocking(_load_pgr_local_candidates)', gallery)
-        self.assertIn('await _load_pgr_wife_candidates()', source)
+        self.assertIn('return await run_blocking(_load_pgr_local_candidates), None', gallery)
+        self.assertIn('await _load_pgr_wife_candidates_detail()', source)
         self.assertIn("record.image.startswith(('http://', 'https://'))", source)
         self.assertIn('await _send_role_image(', source)
+
+    def test_gallery_rejection_reason_reaches_the_user(self) -> None:
+        # 403（令牌缺失 / 失效）必须把图库给的原话回给用户：早先远程失败被吞成空候选，
+        # 用户只会看到「图库里还没有可用图片」并去本地补图，真正要修的令牌问题被掩盖。
+        gallery = (ROOT / 'TodayWaifu' / 'gallery.py').read_text(encoding='utf-8-sig')
+        source = (ROOT / 'TodayWaifu' / 'pgr.py').read_text(encoding='utf-8-sig')
+
+        body = gallery[
+            gallery.index('async def _load_pgr_wife_candidates_detail(') : gallery.index('def _gallery_api_url(')
+        ]
+        # 本地有图时静默降级，只有本地也空才把远程原因带出去
+        self.assertIn('if local:\n                return local, None', body)
+        self.assertIn("reason = str(exc).strip() if isinstance(exc, RuntimeError) else ''", body)
+        self.assertIn('return (), reason or', body)
+
+        # 抽卡入口在 record 为空时优先上报原因，而不是让用户去补本地图片
+        function = ast.get_source_segment(
+            source,
+            next(
+                node
+                for node in ast.parse(source).body
+                if isinstance(node, ast.AsyncFunctionDef)
+                and node.name == '_send_daily_pgr_wife'
+            ),
+        ) or ''
+        self.assertIn('if error:\n            # 图库拒绝请求时给出真实原因', function)
+        self.assertIn('return await _safe_send(bot, error)', function)
 
     def test_all_image_uploads_share_image_upload_sv(self) -> None:
         # 三条上传链路（自定义、萝莉、战双）必须共用同一 `image_upload_sv`（默认 pm=1）：
@@ -178,12 +206,14 @@ class PgrFeatureSourceTests(unittest.TestCase):
         ) or ''
 
         self.assertIn('if is_transient_draw:', function)
-        self.assertIn('_load_pgr_wife_candidates()', function)
+        self.assertIn('_load_pgr_wife_candidates_detail()', function)
         self.assertIn('_pgr_candidates_by_name(candidates, specified_name)', function)
         self.assertIn('战双老婆图库中没有角色', function)
         self.assertIn('_pick_role_record(candidates, random)', function)
         self.assertIn(
-            'else:\n        record = await _ensure_daily_pgr_wife_record(ev, specified_role=specified_role)',
+            'else:\n        record, error = await _ensure_daily_pgr_wife_record(\n'
+            '            ev, specified_role=specified_role\n'
+            '        )',
             function,
         )
 

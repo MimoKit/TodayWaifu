@@ -40,6 +40,7 @@ from .shared import (
     _save_daily_records,
     _normalize_role_name,
     _load_pgr_wife_candidates,
+    _load_pgr_wife_candidates_detail,
     _get_other_daily_wife_name,
     _invalidate_candidate_cache,
 )
@@ -156,32 +157,39 @@ def _stored_pgr_record(raw: object) -> WifeRecord | None:
 
 async def _ensure_daily_pgr_wife_record(
     ev: Event, specified_role: 'RoleCandidate | None' = None
-) -> WifeRecord | None:
+) -> tuple[WifeRecord | None, str | None]:
+    """返回 (记录, 失败原因)，原因供调用方原样展示。
+
+    图库侧的原因（令牌缺失、IP 封禁、限流）必须透传：若吞掉原因只返回 None，
+    用户看到的永远是「图库里还没有可用图片」并去传图，排查方向完全跑偏。
+    """
     key = _user_key(ev)
     bucket = _daily_bucket_name('pgr')
     context = await _load_daily_context(ev)
     current_raw = context[bucket].get(key)
     # 已离手的记录不参与复用：镜像下方锁内写入时的判定，避免对外表现不一致
     if isinstance(current_raw, dict) and _wife_state(current_raw) != 'owned':
-        return None
+        return None, None
     current = _stored_pgr_record(current_raw)
     if current is not None:
-        return current
+        return current, None
 
     if specified_role is not None:
         # 主人指定：跳过随机池，直接锁定指定角色
         chosen = _pick_role_record((specified_role,), random)
     else:
-        candidates = await _load_pgr_wife_candidates()
+        candidates, error = await _load_pgr_wife_candidates_detail()
+        if error:
+            return None, error
         if not candidates:
-            return None
+            return None, None
         # 以「日期 + 用户」为种子的确定性随机：当天重复调用必然取到同一角色
         chosen = _pick_role_record(
             candidates,
             _daily_rng(ev, key, 'pgr_wife'),
         )
     if chosen is None:
-        return None
+        return None, None
 
     # 读取候选到写入之间存在 await，期间可能已有其它协程写入本用户的记录。因此持锁重新读取
     # 并二次校验：已有记录则复用之，已离手则拒绝覆盖，二者都保证「同一用户当天只有一个」。
@@ -190,14 +198,14 @@ async def _ensure_daily_pgr_wife_record(
         existing_raw = context[bucket].get(key)
         if isinstance(existing_raw, dict) and _wife_state(existing_raw) != 'owned':
             logger.debug(f'{LOG_PREFIX} 写入前发现已离手的战双老婆记录，拒绝覆盖')
-            return None
+            return None, None
         existing = _stored_pgr_record(existing_raw)
         if existing is not None:
-            return existing
+            return existing, None
         value = _record_to_dict(chosen, ev, key)
         await _save_daily_records(ev, [(bucket, key, value)])
     logger.info(f'{LOG_PREFIX} 为用户 {key} 生成新的战双老婆: {chosen.name}')
-    return chosen
+    return chosen, None
 
 
 def _pgr_result_text(record: WifeRecord, user_id: str = '') -> str | None:
@@ -225,9 +233,11 @@ async def _send_daily_pgr_wife(
 
     specified_role: RoleCandidate | None = None
     if specified_name and not is_transient_draw:
-        matched = _pgr_candidates_by_name(
-            await _load_pgr_wife_candidates(), specified_name
-        )
+        candidates, error = await _load_pgr_wife_candidates_detail()
+        if error:
+            # 图库侧原因（令牌失效、限流、封禁）优先上报，否则用户会去传图而真正问题没修
+            return await _safe_send(bot, error)
+        matched = _pgr_candidates_by_name(candidates, specified_name)
         if not matched:
             return await _safe_send(
                 bot,
@@ -265,9 +275,13 @@ async def _send_daily_pgr_wife(
                 f'你今天已经有{other_wife_name}了，不要贪心！',
             )
 
+    record: WifeRecord | None = None
+    error: str | None = None
     if is_transient_draw:
         # 临时预览分支按真随机抽取且不落库，便于主人反复观察结果
-        candidates = await _load_pgr_wife_candidates()
+        candidates, error = await _load_pgr_wife_candidates_detail()
+        if error:
+            return await _safe_send(bot, error)
         if specified_name:
             candidates = _pgr_candidates_by_name(candidates, specified_name)
             if not candidates:
@@ -277,8 +291,13 @@ async def _send_daily_pgr_wife(
                 )
         record = _pick_role_record(candidates, random)
     else:
-        record = await _ensure_daily_pgr_wife_record(ev, specified_role=specified_role)
+        record, error = await _ensure_daily_pgr_wife_record(
+            ev, specified_role=specified_role
+        )
     if record is None:
+        if error:
+            # 图库拒绝请求时给出真实原因，不再让用户去本地补图
+            return await _safe_send(bot, error)
         root = _pgr_wife_root()
         return await _safe_send(
             bot,

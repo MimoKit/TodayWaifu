@@ -175,7 +175,9 @@ class SourceSwitchWiringTests(unittest.TestCase):
         gallery = (PACKAGE / 'gallery.py').read_text(encoding='utf-8')
         body = gallery[gallery.index('async def _load_candidates(') :]
         self.assertIn("if role_mode == 'pgr':", body)
-        self.assertIn('await _load_pgr_wife_candidates()', body)
+        self.assertIn('await _load_pgr_wife_candidates_detail()', body)
+        # 原因优先于笼统的空候选提示：令牌缺失这类问题用户能自己修
+        self.assertIn('if error:', body)
 
     def test_loli_switch_gates_the_remote_api_url(self) -> None:
         # local 模式下把接口地址置为空串，使下游的远程请求分支自然失效；这比在
@@ -195,16 +197,20 @@ class SourceSwitchWiringTests(unittest.TestCase):
 class PgrBehaviourTests(unittest.TestCase):
     """行为级验证：local 完全不碰网络，gallery 优先远程、失败才回退本地。"""
 
-    def _load_pgr(self, source: str, recorder: list[str]) -> Callable[..., object]:
+    def _load_pgr(
+        self, source: str, recorder: list[str], *, local_images: tuple[str, ...] = ('本地战双角色',)
+    ) -> Callable[..., object]:
         # 远程抓取一律抛错，使 gallery 模式必然走到回退分支；recorder 据此还原实际
         # 调用次序，用于证明 local 模式未发起任何远程请求（而非仅「最终结果相同」）。
         def fake_fetch(url: str) -> dict[str, object]:
             recorder.append(url)
-            raise RuntimeError('远程图库不可用')
+            raise RuntimeError(
+                '请求图库接口失败(403)：图库拒绝了本次请求，通常是「图库访问令牌」缺失'
+            )
 
         def fake_local() -> tuple[str, ...]:
             recorder.append('local')
-            return ('本地战双角色',)
+            return local_images
 
         async def fake_run_blocking(func: Callable[..., object], *args: object) -> object:
             return func(*args)
@@ -215,7 +221,7 @@ class PgrBehaviourTests(unittest.TestCase):
 
         return _extract_function(
             PACKAGE / 'gallery.py',
-            '_load_pgr_wife_candidates',
+            '_load_pgr_wife_candidates_detail',
             {
                 'run_blocking': fake_run_blocking,
                 'logger': logging.getLogger('test'),
@@ -232,15 +238,26 @@ class PgrBehaviourTests(unittest.TestCase):
     def test_local_mode_never_touches_the_remote_gallery(self) -> None:
         recorder: list[str] = []
         result = asyncio.run(_resolve(self._load_pgr('local', recorder)()))
-        self.assertEqual(result, ('本地战双角色',))
+        self.assertEqual(result, (('本地战双角色',), None))
         self.assertEqual(recorder, ['local'], 'local 模式不应发起任何远程请求')
 
     def test_gallery_mode_prefers_remote_then_falls_back_to_local(self) -> None:
         recorder: list[str] = []
         result = asyncio.run(_resolve(self._load_pgr('gallery', recorder)()))
-        self.assertEqual(result, ('本地战双角色',))
+        # 本地有图时静默降级，不拿远程故障去打扰能用的用户
+        self.assertEqual(result, (('本地战双角色',), None))
         self.assertEqual(recorder[0], 'https://gallery.test/api/pgr/roles')
         self.assertIn('local', recorder)
+
+    def test_gallery_rejection_reason_survives_an_empty_local_fallback(self) -> None:
+        # 本地也没图时，令牌缺失的原因必须带出去：上层据此提示用户去填令牌，
+        # 而不是让用户以为要上传图片。
+        recorder: list[str] = []
+        result = asyncio.run(_resolve(self._load_pgr('gallery', recorder, local_images=())()))
+        candidates, error = result
+        self.assertEqual(candidates, ())
+        self.assertIsNotNone(error)
+        self.assertIn('图库访问令牌', error)
 
 
 class NteBehaviourTests(unittest.TestCase):
