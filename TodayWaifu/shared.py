@@ -92,8 +92,8 @@ from .gallery import (
     _http_get_with_retry,
     _parse_role_candidates,
     _load_pgr_wife_candidates,
-    _load_pgr_wife_candidates_detail,
     _fetch_gallery_payload_sync,
+    _load_pgr_wife_candidates_detail,
     _fetch_gallery_payload_from_url_sync,
 )
 from .members import (

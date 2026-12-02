@@ -39,10 +39,9 @@ from .shared import (
     _load_daily_context,
     _save_daily_records,
     _normalize_role_name,
-    _load_pgr_wife_candidates,
-    _load_pgr_wife_candidates_detail,
     _get_other_daily_wife_name,
     _invalidate_candidate_cache,
+    _load_pgr_wife_candidates_detail,
 )
 from .executor import run_blocking
 from .image_input import image_hash_id, read_image_bytes, collect_image_refs
