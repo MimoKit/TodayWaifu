@@ -245,7 +245,6 @@ daily_wife_sv = SV('今日老婆-每日抽取', priority=10)
 daily_husband_sv = SV('今日老婆-今日老公', priority=10)
 daily_nte_wife_sv = SV('今日老婆-异环老婆', priority=10)
 pgr_wife_sv = SV('今日老婆-战双老婆', priority=10)
-daily_normal_wife_sv = SV('今日老婆-普通老婆', priority=10)
 
 
 __all__ = [
@@ -316,7 +315,7 @@ __all__ = [
     '_wife_state', '_writable_role_map_path', '_writable_role_pile_root',
     'DailyWifeRecord',
     'read_file_bytes_cached', 'is_url_cached', 'prefer_cached_urls',
-    'assign_husband_sv', 'assign_wife_sv', 'custom_role_sv', 'daily_husband_sv', 'daily_normal_wife_sv',
+    'assign_husband_sv', 'assign_wife_sv', 'custom_role_sv', 'daily_husband_sv',
     'daily_nte_wife_sv', 'daily_wife_sv',
     'divorce_sv', 'gift_sv', 'help_sv', 'husband_list_sv', 'image_upload_sv', 'loli_manage_sv', 'loli_sv', 'shota_sv',
     'marry_member_sv', 'pgr_wife_sv', 'rob_sv', 'specify_wife_sv', 'wife_list_sv',
@@ -354,16 +353,12 @@ def _prune_pending_state() -> None:
             created_at = 0
         if now - created_at > CUSTOM_ROLE_DELETE_CONFIRM_SECONDS:
             CUSTOM_ROLE_DELETE_PENDING.pop(key, None)
-    # gift / normal_wife 的待处理状态与缓存由各自模块持有；此处仅在其已导入时清理，
+    # 待处理的赠送请求由 gift 模块持有；此处仅在其已导入时清理，
     # 避免为了一次维护而强制加载尚未使用的模块。
     if f'{__package__}.gift' in sys.modules:
         from . import gift as gift_module
 
         gift_module.clear_expired_pending_gifts()
-    if f'{__package__}.normal_wife' in sys.modules:
-        from . import normal_wife
-
-        normal_wife.prune_normal_gallery_cache()
 
 
 async def _prune_old_daily_records() -> None:
@@ -414,10 +409,6 @@ async def _cache_maintenance_once() -> None:
     _PGR_CANDIDATE_CACHE.prune()
     _MEMBER_CACHE.prune()
     _GROUP_DISPLAY_NAME_CACHE.prune()
-    if f'{__package__}.normal_wife' in sys.modules:
-        from . import normal_wife
-
-        normal_wife.prune_normal_gallery_cache()
     for registry in (_CONTEXT_REGISTRY,):
         registry.prune(_today_key())
     for mapping in (_CANDIDATE_INFLIGHT, _IMAGE_INFLIGHT):

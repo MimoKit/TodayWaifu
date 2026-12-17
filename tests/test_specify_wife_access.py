@@ -82,7 +82,6 @@ class PrivilegedSvAccessTests(unittest.IsolatedAsyncioTestCase):
             'daily_husband_sv',
             'daily_nte_wife_sv',
             'pgr_wife_sv',
-            'daily_normal_wife_sv',
         ):
             with self.subTest(sv=open_sv):
                 self.assertEqual(svs[open_sv].pm, 6)

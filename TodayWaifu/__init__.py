@@ -27,7 +27,6 @@ Plugins(
 # 导入顺序即为命令加载顺序，且不可重排（详见模块文档字符串）
 from . import shared       # 公共层：SV 实例、数据模型、工具函数
 from . import help         # 帮助命令 + register_help（须在 daily 之前）
-from . import normal_wife  # 普通老婆远程图库
 from . import daily        # 每日抽取 / 列表 / 娶群友 / 老公
 from . import pgr          # 战双本地图库抽取
 from . import rob          # 抢老婆

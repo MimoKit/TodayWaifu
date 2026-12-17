@@ -121,22 +121,6 @@ DAILY_KIND_METADATA = {
         gift_success_key="DailyShotaGiftSuccessTemplate",
         gift_success_default="你把今天的正太送给了对方！",
     ),
-    "normal": DailyKindMetadata(
-        bucket="normal_wives",
-        title="普通老婆",
-        role_mode="normal",
-        text_template_key="DailyWifeNormalTextTemplate",
-        text_template_default="你今天的老婆是来自{role_id}的{name}！",
-        # 普通老婆与丈夫图库一样没有抢/送入口（_load_candidates 不处理这两个 role_mode），
-        # 故 rob/gift 三件套留空，由 _rob_enabled / _gift_enabled 短路放行。
-        rob_enabled_key="",
-        rob_success_rate_key="",
-        rob_success_key="",
-        rob_success_default="",
-        gift_enabled_key="",
-        gift_success_key="",
-        gift_success_default="",
-    ),
 }
 
 

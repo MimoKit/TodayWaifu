@@ -316,9 +316,7 @@ async def _save_wife_data(data: WifeData) -> None:
 def _get_today_context(data: WifeData, ev: Event) -> DailyContext:
     day = data.setdefault('days', {}).setdefault(_today_key(), {})
     context = day.setdefault(_context_key(ev), {})
-    # 记录桶由 ALL_DAILY_RECORD_KINDS 派生，而非逐行硬编码：该表是新增模式（如
-    # normal）时唯一的真相源；漏建一个桶会使该模式的直接下标读取抛出 KeyError，
-    # 异常被命令包装器吞掉后表现为「用户发命令没有任何回复」
+    # 按已注册的模式初始化记录桶，避免新模式缺少对应的键。
     for kind in ALL_DAILY_RECORD_KINDS:
         context.setdefault(_daily_bucket_name(kind), {})
     context.setdefault('marry_members', {})

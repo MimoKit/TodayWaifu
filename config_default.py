@@ -69,7 +69,7 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
     'DailyWifeApiUrl': GsStrConfig(
         '图库接口统一地址',
         '今日老婆全套图库接口统一地址（默认使用官方地址，可在控制台改）。'
-        '包含鸣潮/普通老婆/萝莉/正太/战双全套图库。'
+        '包含鸣潮/萝莉/正太/战双全套图库。'
         '启用图库即表示已知晓图片内容风险并自行承担',
         DEFAULT_GALLERY_BASE_URL,
     ),
@@ -77,11 +77,6 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
         '排除 R18 图片',
         '开启后，鸣潮/萝莉/正太三类图库改用服务端的 nor18 端点，只返回不含 R18 的图片；'
         '战双与测试图库本身没有 R18 内容，不受此项影响。默认关闭（与升级前行为一致）',
-        False,
-    ),
-    'DailyWifeNormalEnabled': GsBoolConfig(
-        '启用普通老婆',
-        '开启后“今日老婆”指令使用普通老婆远程图库，遵循今日老婆限制',
         False,
     ),
     'DailyWifePrefetchEnabled': GsBoolConfig(
@@ -107,11 +102,6 @@ CONFIG_DEFAULT: Dict[str, GSC] = {
         '预热时每个角色最多下载几张图。数值越大命中率越高、占用带宽越多；设为 0 可只保留开关效果',
         2,
         20,
-    ),
-    'DailyWifeNormalTextTemplate': GsStrConfig(
-        '今日普通老婆文字模板',
-        '可用变量：{name} 角色名，{role_id} 作品名',
-        '你今天的老婆是来自{role_id}的{name}！',
     ),
     'DailyWifeGalleryToken': GsStrConfig(
         '图库访问令牌',

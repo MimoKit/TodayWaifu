@@ -424,10 +424,6 @@ def _filter_by_mode(
     mode: str,
 ) -> tuple['RoleCandidate', ...]:
     role_mode = _role_mode(mode)
-    if role_mode == 'normal':
-        return candidates
-    if role_mode == 'wife' and _cfg_bool('DailyWifeNormalEnabled', False):
-        return candidates
     # 兼容整体开关：同时按 ID 与规范化角色名匹配，以便本地图片目录名与对照表键不一致时仍能筛选
     role_map = _load_mode_role_map(mode)
     if role_mode == 'wife':

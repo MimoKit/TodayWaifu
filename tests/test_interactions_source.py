@@ -5,8 +5,7 @@
 # 静默失效——命令仍在但读不到配置，或配置存在却无入口触发，用户侧只表现为「功能没反应」。
 #
 # 本文件以源码文本断言把两侧的键名与命令别名钉在一起，并锁定每日记录落库与离婚状态标记的
-# 归属（daily_store 为唯一真值源，daily_state.py 曾是缺少 'normal' 的重复实现，已随 d7461ab
-# 删除）。
+# 归属（由 daily_store 统一维护）。
 import ast
 import unittest
 from pathlib import Path

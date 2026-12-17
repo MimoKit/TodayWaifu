@@ -91,7 +91,7 @@ class CompatibilityContractTests(unittest.TestCase):
         # 只锁定顺序，不锁定 import 语句的其它部分：导入即注册触发器，重排会改变命令
         # 优先级（帮助被指定老婆命令拦截即属此类），而下方的 index 查找会在语句被删除
         # 或改名时直接抛 ValueError
-        modules = ["shared", "help", "normal_wife", "daily", "rob", "gift", "divorce", "loli", "custom_role"]
+        modules = ["shared", "help", "daily", "rob", "gift", "divorce", "loli", "custom_role"]
         positions = [source.index(f"from . import {name}") for name in modules]
         self.assertEqual(positions, sorted(positions))
 

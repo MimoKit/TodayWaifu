@@ -50,7 +50,6 @@ from .constants import (
     MAX_GALLERY_RESPONSE_BYTES,
     GALLERY_HTTP_TIMEOUT_SECONDS,
     _cfg,
-    _cfg_bool,
     _apply_no_r18,
     _image_source,
 )
@@ -592,12 +591,6 @@ async def _load_nte_candidates() -> tuple[tuple[RoleCandidate, ...] | None, str 
 
 async def _load_candidates(mode: str = 'wife') -> tuple[tuple[RoleCandidate, ...] | None, str | None]:
     role_mode = _role_mode(mode)
-    if role_mode == 'normal':
-        from .normal_wife import _load_normal_wife_candidates
-        return await _load_normal_wife_candidates()
-    if role_mode == 'wife' and _cfg_bool('DailyWifeNormalEnabled', False):
-        from .normal_wife import _load_normal_wife_candidates
-        return await _load_normal_wife_candidates()
     if role_mode == 'nte':
         return await _load_nte_candidates()
     if role_mode == 'pgr':

@@ -1,19 +1,4 @@
-"""守卫配置键引用与每日记录桶的真实存在性。
-
-三类退化都曾真实发生，且都被命令包装器吞掉，只在日志里留痕：
-
-1. `daily_wife_config.py` 会删除一批旧键（*GalleryApiUrl / *LoliApiUrl 等），
-   但代码里仍保留对它们的引用。这类引用永远取不到值 —— `get_config` 落兜底
-   分支返回假配置，并且每次调用都追加一条 warning。
-2. `TodayWaifu/kind_metadata.py` 的 `*_key` 字段属于间接引用，扫描字面量调用的
-   守卫覆盖不到。normal 模式曾在此引用 4 个不存在的键（DailyWifeNormalRobEnabled
-   等）。
-3. `_get_today_context` 曾漏建 `normal_wives` 桶，致使普通老婆整条链路 `KeyError`，
-   用户侧收不到任何回复。
-
-三者均在 d7461ab「修复普通老婆缺桶崩溃与 4 个死配置键」中修复，本文件将其固化为
-契约：键集合重新长出死引用、或桶名派生逻辑退回硬编码，都会在此处失败。
-"""
+"""守卫配置键引用与每日记录桶的真实存在性。"""
 
 import ast
 import unittest
@@ -146,6 +131,8 @@ class ConfigReferenceTests(unittest.TestCase):
         legacy = (
             'DailyWifeGalleryApiUrl',
             'DailyWifeNormalGalleryApiUrl',
+            'DailyWifeNormalEnabled',
+            'DailyWifeNormalTextTemplate',
             'DailyWifeLoliApiUrl',
             'DailyShotaGalleryApiUrl',
             'DailyWifePgrGalleryApiUrl',

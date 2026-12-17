@@ -65,7 +65,6 @@ from .shared import (
     _daily_kind_metadata,
     _normalize_role_name,
     _qq_bot_mode_enabled,
-    daily_normal_wife_sv,
     resolve_display_name,
     _is_official_qq_event,
     _marry_member_enabled,
@@ -78,31 +77,25 @@ from .shared import (
 
 
 def _build_text(role: RoleCandidate, mode: str = 'wife', user_id: str = '') -> str:
-    is_normal = mode == 'normal' or (mode == 'wife' and bool(_cfg_bool('DailyWifeNormalEnabled', False)))
-    if is_normal:
-        metadata = _daily_kind_metadata('normal')
-    else:
-        metadata = _daily_kind_metadata(mode)
+    metadata = _daily_kind_metadata(mode)
     template = str(_cfg(metadata.text_template_key) or metadata.text_template_default)
-    work = role.role_ids[0] if (role.role_ids and role.role_ids[0] != role.name) else ''
-    if is_normal and not work:
-        template = '你今天的老婆是{name}！'
+    primary_id = role.role_ids[0] if (role.role_ids and role.role_ids[0] != role.name) else ''
     lines = [
         template.format(
             name=role.name,
-            role_id=work or ('/'.join(role.role_ids) if role.role_ids else ''),
+            role_id=primary_id or ('/'.join(role.role_ids) if role.role_ids else ''),
             user_id=user_id,
         )
     ]
-    if not is_normal and bool(_cfg_bool('DailyWifeSendRoleQuote', False)):
+    if bool(_cfg_bool('DailyWifeSendRoleQuote', False)):
         quote = get_role_quote(role.name)
         if quote:
             lines.append(quote)
-    if bool(_cfg('DailyWifeShowRoleId')) and not is_normal:
+    if bool(_cfg('DailyWifeShowRoleId')):
         lines.append(f'角色ID：{"/".join(role.role_ids)}')
     # 部分平台不提供可 @ 的数字账号，群友只能复制该串 ID 完成「抢老婆」，
     # 故与角色 ID 分开设置开关，便于按平台单独关闭。
-    if user_id and bool(_cfg('DailyWifeShowUserId')) and not is_normal:
+    if user_id and bool(_cfg('DailyWifeShowUserId')):
         lines.append(f'你的ID：{user_id}')
     return '\n'.join(lines)
 
@@ -148,7 +141,7 @@ async def _ensure_daily_wife_record(
         # 主人指定需绕过群友老婆与随机池：指定语义要求结果确定，
         # 与随机抽取互斥。
         chosen = _pick_role_record((specified_role,), random)
-    elif mode == 'wife' and not _cfg_bool('DailyWifeNormalEnabled', False):
+    elif mode == 'wife':
         chosen = await _roll_group_member_wife(ev, key)
     if chosen is None and specified_role is None:
         rng = _daily_rng(ev, key, salt)
@@ -344,18 +337,7 @@ async def _send_daily_wife(bot: Bot, ev: Event, mode: str = 'wife', specified_na
         candidates, error = await _load_candidates(mode)
         if error or not candidates:
             return await _safe_send(bot, error or '没有找到可用角色。')
-        target_candidates = [
-            c
-            for c in candidates
-            if c.name == specified_name
-            or (
-                mode == 'normal'
-                and (
-                    specified_name.casefold() in c.name.casefold()
-                    or any(specified_name.casefold() in str(r_id).casefold() for r_id in c.role_ids)
-                )
-            )
-        ]
+        target_candidates = [c for c in candidates if c.name == specified_name]
         if not target_candidates:
             return await _safe_send(
                 bot,
@@ -834,54 +816,6 @@ async def daily_nte_wife_full(bot: Bot, ev: Event) -> None:
     if not _cfg_bool('DailyWifeNteEnabled', False):
         return
     await _send_daily_wife(bot, ev, mode='nte', specified_name='')
-
-
-@specify_wife_sv.on_prefix(
-    ('今日普通老婆', '普通老婆', 'ptlp', 'jrptlp'),
-    block=True,
-    to_ai="""为当前用户指定今天的普通老婆（二次元作品角色）。
-    仅当用户明确指定角色名或作品名时调用；随机抽取请调 daily_normal_wife_full，查列表请调 daily_normal_wife_list。
-    Args:
-        text: 指定的普通老婆角色名或作品名；需具备「今日老婆-指定老婆」服务权限（默认主人）。
-    """,
-    covers=['按角色名或作品名指定当前用户的今日普通老婆（需指定老婆服务权限）'],
-    aliases=['今日老婆·指定普通老婆', '今日老婆·指定动漫老婆'],
-)
-async def daily_normal_wife_prefix(bot: Bot, ev: Event) -> None:
-    specified_name = str(ev.text or '').strip()
-    if specified_name == '列表':
-        return await _send_wife_list(bot, ev, mode='normal')
-    await _send_daily_wife(bot, ev, mode='normal', specified_name=specified_name)
-
-
-@daily_normal_wife_sv.on_fullmatch(
-    ('今日普通老婆', '普通老婆', 'ptlp', 'jrptlp'),
-    block=True,
-    to_ai="""随机抽取当前用户今天的普通老婆（二次元作品角色）。
-    当用户说“今日普通老婆”“普通老婆”且没有指定角色名时调用。
-    Args:
-        text: 无需参数，留空。
-    """,
-    covers=['二次元动漫角色（跨作品）每日随机抽取，返回「来自{作品}的{角色}」'],
-    aliases=['今日老婆·抽普通老婆', '今日老婆·今日普通老婆', '今日老婆·动漫老婆'],
-)
-async def daily_normal_wife_full(bot: Bot, ev: Event) -> None:
-    await _send_daily_wife(bot, ev, mode='normal', specified_name='')
-
-
-@wife_list_sv.on_fullmatch(
-    ('普通老婆列表', '查看普通老婆列表'),
-    block=True,
-    to_ai="""查看今日已抽取的普通老婆记录列表。
-    当用户询问“普通老婆列表”时调用。
-    Args:
-        text: 无需参数，留空。
-    """,
-    covers=['普通（动漫）老婆的今日抽取记录与可抽角色'],
-    aliases=['今日老婆·普通老婆列表', '今日老婆·动漫老婆列表'],
-)
-async def daily_normal_wife_list(bot: Bot, ev: Event) -> None:
-    await _send_wife_list(bot, ev, mode='normal')
 
 
 @wife_list_sv.on_fullmatch(

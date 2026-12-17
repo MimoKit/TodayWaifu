@@ -116,22 +116,14 @@ class UrlBuilderWiringTests(unittest.TestCase):
         self.assertEqual(build(), 'https://twf.xlinxc.cn/v1/shota/nor18')
         self.assertEqual(off(), 'https://twf.xlinxc.cn/v1/shota')
 
-    def test_untouched_categories_have_no_nor18_endpoint(self) -> None:
-        # 战双与测试图库在服务端没有 nor18 端点，接线上去会 404 并让整条抽卡链路失败。
-        # 这条断言防的是「为了统一而顺手给所有分类都套上开关」。
-        for module, builder in (
-            ('gallery.py', '_pgr_gallery_api_url'),
-            ('normal_wife.py', '_normal_gallery_api_url'),
-        ):
-            source = (PACKAGE / module).read_text(encoding='utf-8')
-            tree = ast.parse(source)
-            function = next(
-                node
-                for node in tree.body
-                if isinstance(node, ast.FunctionDef) and node.name == builder
-            )
-            body = ast.unparse(function)
-            self.assertNotIn('_apply_no_r18', body, f'{module} 不应接入 R18 开关')
+    def test_pgr_has_no_nor18_endpoint(self) -> None:
+        tree = ast.parse((PACKAGE / 'gallery.py').read_text(encoding='utf-8'))
+        function = next(
+            node
+            for node in tree.body
+            if isinstance(node, ast.FunctionDef) and node.name == '_pgr_gallery_api_url'
+        )
+        self.assertNotIn('_apply_no_r18', ast.unparse(function))
 
 
 if __name__ == '__main__':

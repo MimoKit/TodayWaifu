@@ -5,7 +5,7 @@
 仍是旧候选」。把失效动作收敛到本模块，使写入方只需调用一个入口，不必了解究竟存在
 哪些缓存，也避免遗漏某个缓存而留下长期驻留的陈旧数据。
 
-反向依赖（status、normal_wife）采用延迟导入：它们在导入期依赖本模块，顶层导入会成环。
+status 在导入期依赖本模块，延迟导入以避免循环依赖。
 """
 from __future__ import annotations
 
@@ -35,9 +35,3 @@ def _invalidate_candidate_cache() -> None:
     _SOURCE_CACHE.invalidate()
     _PGR_CANDIDATE_CACHE.invalidate()
     _invalidate_status_cache()
-    if f'{__package__}.normal_wife' not in sys.modules:
-        return
-    from . import normal_wife
-
-    # 普通老婆图库目录在磁盘上被改动后，其内存缓存同样需要重建。
-    normal_wife.invalidate_normal_gallery_cache()

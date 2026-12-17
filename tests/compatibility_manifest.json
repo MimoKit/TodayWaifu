@@ -40,15 +40,11 @@
       },
       {
         "key": "DailyWifeApiUrl",
-        "expr": "GsStrConfig('图库接口统一地址', '今日老婆全套图库接口统一地址（默认使用官方地址，可在控制台改）。包含鸣潮/普通老婆/萝莉/正太/战双全套图库。启用图库即表示已知晓图片内容风险并自行承担', DEFAULT_GALLERY_BASE_URL)"
+        "expr": "GsStrConfig('图库接口统一地址', '今日老婆全套图库接口统一地址（默认使用官方地址，可在控制台改）。包含鸣潮/萝莉/正太/战双全套图库。启用图库即表示已知晓图片内容风险并自行承担', DEFAULT_GALLERY_BASE_URL)"
       },
       {
         "key": "DailyWifeApiNoR18",
         "expr": "GsBoolConfig('排除 R18 图片', '开启后，鸣潮/萝莉/正太三类图库改用服务端的 nor18 端点，只返回不含 R18 的图片；战双与测试图库本身没有 R18 内容，不受此项影响。默认关闭（与升级前行为一致）', False)"
-      },
-      {
-        "key": "DailyWifeNormalEnabled",
-        "expr": "GsBoolConfig('启用普通老婆', '开启后“今日老婆”指令使用普通老婆远程图库，遵循今日老婆限制', False)"
       },
       {
         "key": "DailyWifePrefetchEnabled",
@@ -65,10 +61,6 @@
       {
         "key": "DailyWifePrefetchImagesPerRole",
         "expr": "GsIntConfig('每个角色预热图片数', '预热时每个角色最多下载几张图。数值越大命中率越高、占用带宽越多；设为 0 可只保留开关效果', 2, 20)"
-      },
-      {
-        "key": "DailyWifeNormalTextTemplate",
-        "expr": "GsStrConfig('今日普通老婆文字模板', '可用变量：{name} 角色名，{role_id} 作品名', '你今天的老婆是来自{role_id}的{name}！')"
       },
       {
         "key": "DailyWifeGalleryToken",
@@ -377,21 +369,6 @@
       "file": "TodayWaifu/daily.py",
       "function": "daily_nte_wife_full",
       "decorator": "daily_nte_wife_sv.on_fullmatch('今日异环老婆', block=True, to_ai='随机抽取当前用户今天的异环老婆。\\n    该功能需要先在控制台开启。\\n    Args:\\n        text: 无需参数，留空。\\n    ', covers=['异环(NTE)角色每日随机抽取，返回角色名与立绘'], aliases=['今日老婆·抽异环老婆', '今日老婆·今日异环老婆'])"
-    },
-    {
-      "file": "TodayWaifu/daily.py",
-      "function": "daily_normal_wife_prefix",
-      "decorator": "specify_wife_sv.on_prefix(('今日普通老婆', '普通老婆', 'ptlp', 'jrptlp'), block=True, to_ai='为当前用户指定今天的普通老婆（二次元作品角色）。\\n    仅当用户明确指定角色名或作品名时调用；随机抽取请调 daily_normal_wife_full，查列表请调 daily_normal_wife_list。\\n    Args:\\n        text: 指定的普通老婆角色名或作品名；需具备「今日老婆-指定老婆」服务权限（默认主人）。\\n    ', covers=['按角色名或作品名指定当前用户的今日普通老婆（需指定老婆服务权限）'], aliases=['今日老婆·指定普通老婆', '今日老婆·指定动漫老婆'])"
-    },
-    {
-      "file": "TodayWaifu/daily.py",
-      "function": "daily_normal_wife_full",
-      "decorator": "daily_normal_wife_sv.on_fullmatch(('今日普通老婆', '普通老婆', 'ptlp', 'jrptlp'), block=True, to_ai='随机抽取当前用户今天的普通老婆（二次元作品角色）。\\n    当用户说“今日普通老婆”“普通老婆”且没有指定角色名时调用。\\n    Args:\\n        text: 无需参数，留空。\\n    ', covers=['二次元动漫角色（跨作品）每日随机抽取，返回「来自{作品}的{角色}」'], aliases=['今日老婆·抽普通老婆', '今日老婆·今日普通老婆', '今日老婆·动漫老婆'])"
-    },
-    {
-      "file": "TodayWaifu/daily.py",
-      "function": "daily_normal_wife_list",
-      "decorator": "wife_list_sv.on_fullmatch(('普通老婆列表', '查看普通老婆列表'), block=True, to_ai='查看今日已抽取的普通老婆记录列表。\\n    当用户询问“普通老婆列表”时调用。\\n    Args:\\n        text: 无需参数，留空。\\n    ', covers=['普通（动漫）老婆的今日抽取记录与可抽角色'], aliases=['今日老婆·普通老婆列表', '今日老婆·动漫老婆列表'])"
     },
     {
       "file": "TodayWaifu/daily.py",

@@ -34,6 +34,8 @@ if _LEGACY_CONFIG_PATH.is_file() and not CONFIG_PATH.is_file():
 _LEGACY_KEYS_TO_REMOVE = [
     'DailyWifeGalleryApiUrl',
     'DailyWifeNormalGalleryApiUrl',
+    'DailyWifeNormalEnabled',
+    'DailyWifeNormalTextTemplate',
     'DailyWifeLoliApiUrl',
     'DailyShotaGalleryApiUrl',
     'DailyWifePgrGalleryApiUrl',
@@ -51,6 +53,21 @@ if CONFIG_PATH.is_file():
     try:
         _raw_data = json.loads(CONFIG_PATH.read_text(encoding='utf-8'))
         _raw_changed = False
+        # 开启过普通老婆的部署可能把专用端点直接填进了通用地址。
+        # 还原为同一图库的根地址，交由各玩法拼接自己的路径。
+        _enabled = _raw_data.get('DailyWifeNormalEnabled')
+        if isinstance(_enabled, dict):
+            _enabled = _enabled.get('data')
+        if str(_enabled).lower() in ('true', '1'):
+            _entry = _raw_data.get('DailyWifeApiUrl')
+            _url = _entry.get('data') if isinstance(_entry, dict) else _entry
+            if isinstance(_url, str) and _url.strip().rstrip('/').endswith('/api/ceshi/roles'):
+                _base = _url.strip().rstrip('/').removesuffix('/api/ceshi/roles')
+                if isinstance(_entry, dict):
+                    _entry['data'] = _base
+                else:
+                    _raw_data['DailyWifeApiUrl'] = _base
+                _raw_changed = True
         for _k in _LEGACY_KEYS_TO_REMOVE:
             if _k in _raw_data:
                 del _raw_data[_k]

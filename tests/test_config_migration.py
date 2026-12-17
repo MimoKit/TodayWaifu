@@ -9,6 +9,7 @@
 # 用 AST 截取该代码块并注入桩命名空间后 exec。这里有一条比迁移本身更关键的契约：
 # 只有首次启动可以改写用户配置。用户自定义地址被覆盖过一次，就不会再收到任何提示。
 import ast
+import json
 import sys
 import unittest
 from types import SimpleNamespace
@@ -53,6 +54,38 @@ def _migration_module() -> ast.Module:
 
 
 class ConfigMigrationTests(unittest.TestCase):
+    def test_retired_gallery_migrates_even_after_v4(self) -> None:
+        source = (ROOT / 'daily_wife_config.py').read_text(encoding='utf-8')
+        cleanup = source[source.index('_LEGACY_KEYS_TO_REMOVE ='):source.index('DailyWifeConfig = StringConfig')]
+        base = 'https://custom.example.test/v1'
+        endpoint = base + '/api/ceshi/roles'
+        for enabled, url, expected in (
+            (True, endpoint, base),
+            ({'data': True}, {'data': endpoint + '/', 'key': 'url'}, {'data': base, 'key': 'url'}),
+            (True, base + '/api/custom/roles', base + '/api/custom/roles'),
+            (False, endpoint, endpoint),
+        ):
+            with self.subTest(enabled=enabled, url=url), TemporaryDirectory() as directory:
+                path = Path(directory) / 'config.json'
+                (path.parent / '.remote_urls_v4_migrated').touch()
+                old = {
+                    'DailyWifeNormalEnabled': enabled,
+                    'DailyWifeNormalTextTemplate': 'old',
+                    'DailyWifeNormalGalleryApiUrl': endpoint,
+                    'DailyWifeApiUrl': url,
+                    'DailyWifeGalleryToken': 'keep',
+                }
+                path.write_text(json.dumps(old), encoding='utf-8')
+                namespace = {'CONFIG_PATH': path, 'json': json}
+                exec(cleanup, namespace)
+                self.assertEqual(
+                    json.loads(path.read_text(encoding='utf-8')),
+                    {'DailyWifeApiUrl': expected, 'DailyWifeGalleryToken': 'keep'},
+                )
+                before = path.stat().st_mtime_ns
+                exec(cleanup, namespace)
+                self.assertEqual(path.stat().st_mtime_ns, before)
+
     def test_forced_remote_urls_are_current(self) -> None:
         # 不再硬编码字面量：迁移目标与插件默认值必须同源，否则换域名时两处会漂移。
         # 这里断言 _FORCED_REMOTE_URLS 引用的是 official_gallery 里的同一个常量。
