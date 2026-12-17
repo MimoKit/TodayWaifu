@@ -9,8 +9,8 @@
 # 用 AST 截取该代码块并注入桩命名空间后 exec。这里有一条比迁移本身更关键的契约：
 # 只有首次启动可以改写用户配置。用户自定义地址被覆盖过一次，就不会再收到任何提示。
 import ast
-import json
 import sys
+import json
 import unittest
 from types import SimpleNamespace
 from pathlib import Path
