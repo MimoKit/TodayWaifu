@@ -12,13 +12,10 @@
 <div align="center">
   <a href="https://github.com/Genshin-bots/gsuid_core">早柚核心</a> &nbsp;·&nbsp;
   <a href="https://blog.xlinxc.cn/posts/botplugin/todaywaifu-plugin-intro">详细文档</a> &nbsp;·&nbsp;
-  <a href="https://qm.qq.com/q/uzIKKiRsQ2">交流Q群</a> &nbsp;·&nbsp;
+  <a href="https://qm.qq.com/q/FZilW5Ehmm">交流Q群</a> &nbsp;·&nbsp;
   <a href="https://github.com/MimoKit/TodayWaifu/issues">问题反馈</a>
 </div>
 
-<div align="center">
-  <a href="https://count.getloli.com/"><img src="https://count.getloli.com/get/@TodayWaifu?theme=moebooru" alt="TodayWaifu 访问计数"></a>
-</div>
 
 <br/>
 
@@ -30,8 +27,8 @@
 
 > 本插件是 [早柚核心 (gsuid_core)](https://github.com/Genshin-bots/gsuid_core) 的扩展插件，须先完成 GsCore 框架部署方可使用。首次安装后需重启 GsCore 才能完全生效
 
-> [!CAUTION]
-> 插件已停止新增功能，但仍处于长期维护阶段。使用中如遇问题或有改进建议，欢迎反馈。 [Issue](https://github.com/MimoKit/TodayWaifu/issues)，或加入交流群 **1041664919** 讨论。
+> [!TIP]
+> 插件正在快速迭代新功能，使用中如遇问题或有改进建议，欢迎反馈。 [Issue](https://github.com/MimoKit/TodayWaifu/issues)，或加入[交流群](https://qm.qq.com/q/FZilW5Ehmm)讨论。
 
 <br/>
 
@@ -61,8 +58,8 @@ core安装插件TodayWaifu
 今日老婆帮助
 ```
 
-本仓库不包含角色图片。首次安装使用 `local` 时，需要已有 [XutheringWavesUID](https://github.com/Loping151/XutheringWavesUID) 本地图库，
-或在 `DailyWifeCustomRolePilePath` 配置自己的角色图片目录；没有本地图片时，可将对应来源改为
+本仓库不包含角色图片。首次安装使用 `local` 时，请将角色图片放入插件的 data 目录
+（可在 `DailyWifeCustomRolePilePath` 配置自己的角色图片目录）；没有本地图片时，可将对应来源改为
 `gallery`，并填写下方的图库访问令牌。
 
 ### 图库访问令牌
@@ -70,7 +67,7 @@ core安装插件TodayWaifu
 图库的**列表接口与图片本身均要求鉴权**，必须在控制台填写
 `DailyWifeGalleryToken`，否则拉取列表和下载图片都会返回 403。
 
-令牌请进 QQ 交流群 [1041664919](https://qm.qq.com/q/uzIKKiRsQ2) 获取，
+令牌请进 QQ 交流群 [1041664919](https://qm.qq.com/q/FZilW5Ehmm) 获取，
 或前往 [今日老婆令牌控制台](https://twf.xlinxc.cn) 自助申请；留空则不携带令牌。无论通过哪种方式申请，
 均需加入该交流群，未加群者不予审核。
 
@@ -78,70 +75,3 @@ core安装插件TodayWaifu
 > 远程图库模式会从线上接口拉取并发送图片。部分图片可能存在风控风险，请自行评估是否启用；因使用远程图库产生的任何风险由部署者自行承担。
 
 <br/>
-
-## Contributors
-
-感谢所有为 TodayWaifu 提交代码、修复问题、完善文档或提出建议的人。
-
-贡献者头像和提交贡献数会由 GitHub Actions 从仓库 Contributors API 自动更新（每周一次，也会在 `main` 更新时刷新）；机器人账号不显示。
-
-<!-- contributors:start -->
-<table>
-<tbody>
-  <tr>
-    <td align="center"><a href="https://github.com/MimoKit"><img src="https://avatars.githubusercontent.com/u/278909251?v=4&amp;size=64" width="56" height="56" alt="MimoKit" title="MimoKit" /></a><br /><sub><b>MimoKit</b></sub><br /><sub>222 contributions</sub></td>
-    <td align="center"><a href="https://github.com/linsheng0s"><img src="https://avatars.githubusercontent.com/u/322805100?v=4&amp;size=64" width="56" height="56" alt="linsheng0s" title="linsheng0s" /></a><br /><sub><b>linsheng0s</b></sub><br /><sub>17 contributions</sub></td>
-    <td align="center"><a href="https://github.com/Xbaiyz12"><img src="https://avatars.githubusercontent.com/u/197220149?v=4&amp;size=64" width="56" height="56" alt="Xbaiyz12" title="Xbaiyz12" /></a><br /><sub><b>Xbaiyz12</b></sub><br /><sub>10 contributions</sub></td>
-    <td align="center"><a href="https://github.com/CWalkene"><img src="https://avatars.githubusercontent.com/u/52878114?v=4&amp;size=64" width="56" height="56" alt="CWalkene" title="CWalkene" /></a><br /><sub><b>CWalkene</b></sub><br /><sub>8 contributions</sub></td>
-    <td align="center"><a href="https://github.com/spaxie"><img src="https://avatars.githubusercontent.com/u/311188777?v=4&amp;size=64" width="56" height="56" alt="spaxie" title="spaxie" /></a><br /><sub><b>spaxie</b></sub><br /><sub>5 contributions</sub></td>
-    <td align="center"><a href="https://github.com/zory1117"><img src="https://avatars.githubusercontent.com/u/58585101?v=4&amp;size=64" width="56" height="56" alt="zory1117" title="zory1117" /></a><br /><sub><b>zory1117</b></sub><br /><sub>2 contributions</sub></td>
-  </tr>
-  <tr>
-    <td align="center"><a href="https://github.com/KimigaiiWuyi"><img src="https://avatars.githubusercontent.com/u/55526518?v=4&amp;size=64" width="56" height="56" alt="KimigaiiWuyi" title="KimigaiiWuyi" /></a><br /><sub><b>KimigaiiWuyi</b></sub><br /><sub>1 contribution</sub></td>
-  </tr>
-</tbody>
-</table>
-<!-- contributors:end -->
-
-[查看 GitHub Contributors 页面](https://github.com/MimoKit/TodayWaifu/graphs/contributors)
-
-<br/>
-
-## Star History
-
-<a href="https://www.star-history.com/?repos=MimoKit%2FTodayWaifu&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=MimoKit/TodayWaifu&type=date&theme=dark&legend=top-left&sealed_token=iGSy87OqFTUvED8ayYLjTFrw_W7IlBP5_jY6Q_ua8FnsJDLS0SoSUjqMvyUKaRF42CC16rhG0iVTRvAzrovXVw-AHeca_zndYF3RwQfVhE2KWan11v5JC8XjvW3z3hkkpqPEmH0CxEBpKjsWtwBTMlL_Xi16v4ig4KgoEph17U9LAGBNMDGUbsyMoz8M" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=MimoKit/TodayWaifu&type=date&legend=top-left&sealed_token=iGSy87OqFTUvED8ayYLjTFrw_W7IlBP5_jY6Q_ua8FnsJDLS0SoSUjqMvyUKaRF42CC16rhG0iVTRvAzrovXVw-AHeca_zndYF3RwQfVhE2KWan11v5JC8XjvW3z3hkkpqPEmH0CxEBpKjsWtwBTMlL_Xi16v4ig4KgoEph17U9LAGBNMDGUbsyMoz8M" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=MimoKit/TodayWaifu&type=date&legend=top-left&sealed_token=iGSy87OqFTUvED8ayYLjTFrw_W7IlBP5_jY6Q_ua8FnsJDLS0SoSUjqMvyUKaRF42CC16rhG0iVTRvAzrovXVw-AHeca_zndYF3RwQfVhE2KWan11v5JC8XjvW3z3hkkpqPEmH0CxEBpKjsWtwBTMlL_Xi16v4ig4KgoEph17U9LAGBNMDGUbsyMoz8M" />
- </picture>
-</a>
-
-<br/>
-
-## 丨致谢与开源声明
-
-- 感谢 [An](https://github.com/An-Sun110) 提供的老婆图库服务器支持。
-- 感谢 [CWalkene](https://github.com/CWalkene) 提供的插件修改和建议。
-- 感谢 [wuyi](https://github.com/KimigaiiWuyi) 提供的插件帮助图UI设计
-- 本项目仅供学习与交流使用，严禁用于任何商业用途。
-- 本项目采用 **[GNU AFFERO GENERAL PUBLIC LICENSE v3.0 (AGPLv3)](./LICENSE)** 协议开源。
-
-### 丨关于内置台词文案的版权说明
-
-本插件为增强娱乐互动体验，内置了部分游戏与动漫作品的角色台词、文案及语音文本，涉及但不限于：
-
-- **《鸣潮》**（Wuthering Waves）—— 版权归 **库洛游戏（Kuro Games）** 所有
-- **《异环》**（NTE）—— 版权归 **完美世界（Perfect World）** 旗下 **Hotta Studio** 所有
-- **《战双帕弥什》**（Punishing: Gray Raven）—— 版权归 **库洛游戏（Kuro Games）** 所有
-- 以及其他动漫、番剧、游戏作品中的角色台词与相关文案 —— 版权归各自原作者、动画制作公司、出版社及发行商所有
-
-上述台词、文案、角色名称及相关内容的**著作权、版权及其他一切权利，均归其原作品版权方、开发商、发行商及原作者所有**。本插件仅在非商业性的娱乐互动场景中引用这些内容，**不以任何形式主张对上述素材的版权**，亦不代表与原版权方存在任何关联、合作或授权关系。
-
-若相关版权方认为本插件的内容引用侵犯了您的合法权益，请通过 [Issue](https://github.com/MimoKit/TodayWaifu/issues) 或交流群 **1041664919** 联系我们，我们将在核实后第一时间删除或调整相关内容。
-
-## 丨版权©️
-
-- 本插件代码部分版权归 TodayWaifu 项目及贡献者所有，采用 GPLv3 协议开源。
-- 插件内置的游戏台词、动漫文案、角色名称及相关素材，版权归各自原版权方所有（详见上方「关于内置台词文案的版权说明」）。
-- 除另有说明外，本项目不拥有任何第三方游戏、动漫素材的版权。
