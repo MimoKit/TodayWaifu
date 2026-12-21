@@ -1,1 +1,1 @@
-TodayWaifu_version = "0.1.0"
+TodayWaifu_version = "0.0.1"
