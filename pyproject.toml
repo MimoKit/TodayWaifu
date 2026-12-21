@@ -1,0 +1,11 @@
+[project]
+name = "todaywaifu"
+version = "0.1.0"
+description = "GsCore 今日老婆插件"
+requires-python = ">=3.11"
+dependencies = []
+
+[tool.gsuid]
+name = "TodayWaifu"
+desc = "每日抽取一位今日老婆，同一用户同一天结果固定"
+version = "0.1.0"
