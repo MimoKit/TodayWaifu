@@ -7,6 +7,7 @@ from gsuid_core.bot import Bot
 from gsuid_core.models import Event
 from gsuid_core.segment import MessageSegment
 
+from . import remote_sync as remote_sync
 from .period import current_period
 from .image_pool import (
     read_image_bytes,
@@ -39,16 +40,17 @@ def _render_waifu_caption(image_name: str) -> str:
 async def _get_or_draw(
     user_id: str,
     bot_id: str,
+    group_id: str | None,
     day: str,
 ) -> DailyWaifuRecord | None:
-    """获取当天记录；没有记录时随机抽一张并写入。"""
-    existing = await DailyWaifuRecord.get_record(user_id, bot_id, day)
+    """获取当前会话当天记录；没有记录时随机抽一张并写入。"""
+    existing = await DailyWaifuRecord.get_record(user_id, bot_id, group_id, day)
     if existing is not None:
         return existing
     image_name = await pick_random_image_name()
     if image_name is None:
         return None
-    return await DailyWaifuRecord.create_record(user_id, bot_id, day, image_name)
+    return await DailyWaifuRecord.create_record(user_id, bot_id, group_id, day, image_name)
 
 
 async def _load_record_image(record: DailyWaifuRecord) -> tuple[str, bytes] | None:
@@ -66,6 +68,7 @@ async def _load_record_image(record: DailyWaifuRecord) -> tuple[str, bytes] | No
     await DailyWaifuRecord.update_image(
         record.user_id,
         record.bot_id,
+        record.group_id,
         record.day,
         image_name,
     )
@@ -76,7 +79,7 @@ async def _load_record_image(record: DailyWaifuRecord) -> tuple[str, bytes] | No
 async def on_today_waifu(bot: Bot, ev: Event) -> None:
     day = current_period()
     async with _draw_lock:
-        record = await _get_or_draw(ev.user_id, ev.bot_id, day)
+        record = await _get_or_draw(ev.user_id, ev.bot_id, ev.group_id, day)
         if record is None:
             await bot.send(_EMPTY_LIBRARY_TIP)
             return
@@ -86,13 +89,12 @@ async def on_today_waifu(bot: Bot, ev: Event) -> None:
             return
         image_name, image = loaded
     caption = _render_waifu_caption(image_name)
+    is_group = bool(ev.group_id and ev.group_id.strip())
+    segments = []
+    if is_group:
+        segments.append(MessageSegment.at(ev.user_id))
     if caption:
-        await bot.send(
-            [
-                MessageSegment.at(ev.user_id),
-                MessageSegment.text(f"\n{caption}\n"),
-                MessageSegment.image(image),
-            ]
-        )
-        return
-    await bot.send([MessageSegment.at(ev.user_id), MessageSegment.image(image)])
+        text_prefix = "\n" if is_group else ""
+        segments.append(MessageSegment.text(f"{text_prefix}{caption}\n"))
+    segments.append(MessageSegment.image(image))
+    await bot.send(segments)

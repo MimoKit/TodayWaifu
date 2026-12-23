@@ -1,8 +1,9 @@
 """从插件数据目录 data/TodayWaifu/images 加载、挑选并读取今日老婆图片。
 
-同时支持两种组织方式：
+同时支持三种组织方式：
 - 单图：data/TodayWaifu/images/角色名.jpg（以文件名去扩展名作为老婆名）
-- 文件夹：data/TodayWaifu/images/角色名/任意文件名.jpg（以顶级子文件夹名作为老婆名）
+- 角色子文件夹：data/TodayWaifu/images/角色名/任意文件名.jpg（以顶级子文件夹名作为老婆名）
+- 预置游戏/角色子文件夹：data/TodayWaifu/images/鸣潮/角色名/任意文件名.jpg（以角色子文件夹名作为老婆名）
 """
 
 import secrets
@@ -10,7 +11,7 @@ from pathlib import Path
 
 from gsuid_core.pool import to_thread
 
-from ..utils.resource.RESOURCE_PATH import IMAGE_PATH
+from ..utils.resource.RESOURCE_PATH import IMAGE_PATH, PRESET_GAME_ROLES
 
 IMAGE_SUFFIXES = frozenset({".png", ".jpg", ".jpeg", ".gif", ".webp", ".bmp"})
 
@@ -31,6 +32,18 @@ def _iter_folder_images(root: Path, root_resolved: Path, folder: Path) -> list[s
     return sorted(results)
 
 
+def get_image_display_name(name: str) -> str:
+    """提取角色名称：预置游戏目录取二级角色名，普通子文件夹取顶级目录名，根级图片取文件名（去扩展名）。"""
+    rel = Path(name)
+    if len(rel.parts) == 1:
+        return rel.stem
+    if rel.parts[0] in PRESET_GAME_ROLES:
+        if len(rel.parts) == 2:
+            return rel.stem
+        return rel.parts[1]
+    return rel.parts[0]
+
+
 @to_thread
 def _collect_role_pools(directory: Path) -> dict[str, list[str]]:
     """扫描图片根目录，按角色名归类为 {角色名: [相对路径, ...]}。"""
@@ -44,20 +57,18 @@ def _collect_role_pools(directory: Path) -> dict[str, list[str]]:
         if entry.is_file() and entry.suffix.lower() in IMAGE_SUFFIXES:
             if not entry.resolve().is_relative_to(root_resolved):
                 continue
-            role_name = entry.stem
-            if role_name not in pools:
-                pools[role_name] = []
-            pools[role_name].append(entry.name)
+            rel_paths = [entry.name]
         elif entry.is_dir():
             if not entry.resolve().is_relative_to(root_resolved):
                 continue
-            folder_images = _iter_folder_images(directory, root_resolved, entry)
-            if not folder_images:
-                continue
-            role_name = entry.name
+            rel_paths = _iter_folder_images(directory, root_resolved, entry)
+        else:
+            continue
+        for rel_path in rel_paths:
+            role_name = get_image_display_name(rel_path)
             if role_name not in pools:
                 pools[role_name] = []
-            pools[role_name].extend(folder_images)
+            pools[role_name].append(rel_path)
     return pools
 
 
@@ -94,14 +105,6 @@ def resolve_image_path(name: str) -> Path | None:
     if not candidate.is_file() or candidate.suffix.lower() not in IMAGE_SUFFIXES:
         return None
     return candidate
-
-
-def get_image_display_name(name: str) -> str:
-    """提取角色名称：子文件夹图片取顶级子文件夹名，根级图片取文件名（不含扩展名）。"""
-    rel = Path(name)
-    if len(rel.parts) > 1:
-        return rel.parts[0]
-    return rel.stem
 
 
 @to_thread
