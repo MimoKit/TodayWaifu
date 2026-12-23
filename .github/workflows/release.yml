@@ -272,7 +272,7 @@ jobs:
           cat release-notes.md
 
       - name: 发布 Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v${{ needs.verify.outputs.version }}
           name: v${{ needs.verify.outputs.version }}
